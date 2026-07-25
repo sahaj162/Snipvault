@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // Postgres hosted on Neon (neon.tech) — free tier, serverless, works
+  // great with Prisma. See README for how to get a connection string.
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Collection {
+  id          String    @id @default(uuid())
+  name        String
+  description String    @default("")
+  createdAt   DateTime  @default(now())
+  snippets    Snippet[]
+}
+
+model Snippet {
+  id           String      @id @default(uuid())
+  title        String
+  description  String      @default("")
+  code         String
+  language     String      @default("other")
+  tags         String[]    @default([])
+  starred      Boolean     @default(false)
+  collectionId String?
+  collection   Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
